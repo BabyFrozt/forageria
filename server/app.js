@@ -15,6 +15,7 @@ const JWT_SECRET = process.env.JWT_SECRET || 'forageria-dev-secret-change-me';
 
 app.use(express.json({ limit: '2mb' }));
 app.get('/api/health', (req, res) => res.json({ ok: true }));
+app.get('/api/ws-url', (req, res) => res.json({ url: process.env.WS_URL || null }));
 
 function sign(username) { return jwt.sign({ u: username }, JWT_SECRET, { expiresIn: '30d' }); }
 function auth(req, res, next) {
