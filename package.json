@@ -1,0 +1,45 @@
+{
+  "name": "forageria",
+  "version": "1.0.0",
+  "description": "Forageria - an open-world top-down gathering & crafting game (full-stack)",
+  "main": "server/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js",
+    "build:wallet": "vite build --config vite.wallet.config.mjs",
+    "assets": "node tools/build_assets.mjs"
+  },
+  "keywords": [
+    "game",
+    "openworld",
+    "canvas",
+    "crafting"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@privy-io/react-auth": "^3.32.0",
+    "@solana-program/memo": "^0.8.0",
+    "@solana-program/system": "^0.8.0",
+    "@solana-program/token": "^0.6.0",
+    "@solana/kit": "^3.0.3",
+    "@solana/web3.js": "^1.98.4",
+    "bcryptjs": "^2.4.3",
+    "buffer": "^6.0.3",
+    "dotenv": "^17.4.2",
+    "express": "^4.19.2",
+    "jose": "^5.10.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongodb": "^7.3.0",
+    "pngjs": "^7.0.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "ws": "^8.21.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.7.0",
+    "esbuild": "^0.28.1",
+    "vite": "^5.4.21"
+  }
+}

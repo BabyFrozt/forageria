@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Forageria — Open World Gather & Craft</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="top-left">
+      <div class="bar-wrap">
+        <div class="bar hp"><div id="hp-fill" class="fill"></div><span id="hp-text">100/100</span></div>
+        <div class="bar xp"><div id="xp-fill" class="fill"></div></div>
+      </div>
+      <div class="stats">
+        <span id="lvl" class="chip">Lv 1</span>
+        <span id="score" class="chip">⭐ 0</span>
+        <span id="clock" class="chip">☀ Day</span>
+        <span id="equip" class="chip">🛠 Bare hands</span>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <div id="wallet-mount" class="wallet-mount"></div>
+      <span id="who" class="who"></span>
+      <button id="btn-save" class="hbtn" title="Save">💾</button>
+      <button id="btn-logout" class="hbtn" title="Logout">⎋</button>
+    </div>
+
+    <div id="hotbar" class="hotbar"></div>
+
+    <div class="action-bar">
+      <button id="btn-inv" class="abtn">🎒 Inventory <kbd>I</kbd></button>
+      <button id="btn-craft" class="abtn">⚒ Craft <kbd>C</kbd></button>
+      <button id="btn-board" class="abtn">🏆 Ranks</button>
+      <button id="btn-chat" class="abtn">💬 Chat</button>
+    </div>
+
+    <div id="chatbox" class="chatbox">
+      <div class="chat-head"><span>💬 World Chat</span><button id="chat-close">✕</button></div>
+      <div id="chat-log" class="chat-log"></div>
+      <form id="chat-form" class="chat-form" autocomplete="off">
+        <input id="chat-input" maxlength="200" placeholder="Say something…" />
+        <button type="submit">Send</button>
+      </form>
+    </div>
+
+    <div class="social">
+      <a id="lnk-twitter" class="sbtn tw" href="https://twitter.com/" target="_blank" rel="noopener" title="Twitter / X" aria-label="Twitter">𝕏</a>
+      <a id="lnk-dex" class="sbtn dx" href="https://dexscreener.com/" target="_blank" rel="noopener" title="DexScreener" aria-label="DexScreener">📈</a>
+      <button id="lnk-docs" class="sbtn dc" title="Docs" aria-label="Docs">📖</button>
+    </div>
+
+    <div class="hint">WASD / Arrows move · <b>Space</b>/<b>Click</b> gather &amp; fight · <b>Q</b>/<b>E</b> rotate camera · <b>1</b> eat bread</div>
+  </div>
+
+  <!-- Panels -->
+  <div id="panel-inv" class="panel">
+    <div class="panel-head"><h2>🎒 Inventory</h2><button class="close">✕</button></div>
+    <div id="inv-grid" class="inv-grid"></div>
+  </div>
+
+  <div id="panel-craft" class="panel">
+    <div class="panel-head"><h2>⚒ Crafting</h2><button class="close">✕</button></div>
+    <div id="craft-list" class="craft-list"></div>
+  </div>
+
+  <div id="panel-board" class="panel">
+    <div class="panel-head"><h2>🏆 Leaderboard</h2><button class="close">✕</button></div>
+    <div id="board-list" class="board-list"></div>
+  </div>
+
+  <div id="panel-docs" class="panel panel-docs">
+    <div class="panel-head"><h2>📖 Forageria Guide</h2><button class="close">✕</button></div>
+    <div class="docs-body">
+      <div class="doc-hero">
+        <span class="doc-leaf">🌿</span>
+        <div>
+          <b>Forageria</b>
+          <span>A 3D open-world gather · craft · survive sandbox with real-time multiplayer and Solana rewards.</span>
+        </div>
+      </div>
+
+      <h3>🎮 Controls</h3>
+      <table class="doc-table">
+        <tr><td>Move</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows · joystick</td></tr>
+        <tr><td>Gather / attack</td><td><kbd>Space</kbd> / click · ⚒ button</td></tr>
+        <tr><td>Free camera</td><td>right-drag · <kbd>Q</kbd><kbd>E</kbd> · pinch</td></tr>
+        <tr><td>Inventory / Craft</td><td><kbd>I</kbd> / <kbd>C</kbd></td></tr>
+        <tr><td>Eat bread</td><td><kbd>1</kbd></td></tr>
+      </table>
+
+      <h3>🧭 How to play</h3>
+      <ul class="doc-list">
+        <li>Chop trees, mine rock, copper &amp; iron, pick berries.</li>
+        <li>Open <b>Craft</b> to build planks, bars, tools, a sword, bread &amp; torches.</li>
+        <li>Survive the night — slimes swarm after dark. Keep a torch &amp; sword ready.</li>
+        <li>Other players roam the same world in real time — say hi! 👋</li>
+      </ul>
+
+      <h3>◎ Solana rewards</h3>
+      <p class="doc-p">Climb the leaderboard — the top 10 ranks each season share a <b>13.25 ◎</b> prize pool.
+        Connect a Solana wallet to be eligible; your high score is written <b>on-chain</b> (devnet) when you save.</p>
+      <div class="doc-rewards">
+        <span>🥇 5◎</span><span>🥈 3◎</span><span>🥉 2◎</span><span>4th 1◎</span><span>5th 0.75◎</span>
+        <span>6th 0.5◎</span><span>7th 0.4◎</span><span>8th 0.3◎</span><span>9th 0.2◎</span><span>10th 0.1◎</span>
+      </div>
+
+      <div class="doc-soc">
+        <a href="https://twitter.com/" target="_blank" rel="noopener">𝕏 Twitter</a>
+        <a href="https://dexscreener.com/" target="_blank" rel="noopener">📈 DexScreener</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile touch controls -->
+  <div id="touch-layer" class="touch-layer">
+    <div id="joystick" class="joystick"><div id="joystick-knob" class="joystick-knob"></div></div>
+    <button id="touch-action" class="touch-action">⚒</button>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Game over -->
+  <div id="gameover" class="overlay">
+    <div class="card">
+      <h1>You were overwhelmed…</h1>
+      <p id="over-score"></p>
+      <button id="btn-respawn" class="primary">Respawn</button>
+    </div>
+  </div>
+
+  <!-- Auth -->
+  <div id="auth" class="overlay">
+    <div class="card auth-card">
+      <h1>🌿 Forageria</h1>
+      <p class="sub">An open world of gathering, crafting &amp; cozy survival.</p>
+      <input id="auth-user" maxlength="16" placeholder="Username (3-16 chars)" autocomplete="username" />
+      <input id="auth-pass" type="password" placeholder="Password (min 4)" autocomplete="current-password" />
+      <div id="auth-error" class="auth-error"></div>
+      <div class="auth-btns">
+        <button id="auth-login" class="primary">Log in</button>
+        <button id="auth-register">Sign up</button>
+      </div>
+      <button id="auth-guest" class="ghost">Play as guest (no save)</button>
+      <div id="auth-status" class="auth-status"></div>
+    </div>
+  </div>
+
+  <!-- Privy + Solana wallet island (bundled React). App id is public/safe in client. -->
+  <script>window.__PRIVY_APP_ID__ = 'cmqfime4701j20cjjnpulsfre';</script>
+  <script src="/js/wallet.bundle.js"></script>
+  <script>
+    (function mountWallet() {
+      var el = document.getElementById('wallet-mount');
+      if (window.ForageriaWallet && el) { try { window.ForageriaWallet.mount(el); } catch (e) { console.warn('wallet mount failed', e); } }
+    })();
+  </script>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

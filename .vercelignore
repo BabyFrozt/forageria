@@ -1,0 +1,9 @@
+node_modules
+.env
+.tmp
+server/data.json
+wallet
+vite.wallet.config.mjs
+tools
+design
+.claude

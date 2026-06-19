@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Forageria — Docs</title>
+<style>
+  :root{
+    --bg:#0b1220; --bg2:#0f1b2e; --ink:#eaf2ff; --muted:#9fb2cc;
+    --grass:#5bd47a; --gold:#ffce5a; --sol1:#00ffa3; --sol2:#03e1ff; --sol3:#dc1fff;
+    --card:rgba(255,255,255,0.045); --line:rgba(255,255,255,0.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1200px 700px at 80% -10%, #16345a55, transparent),
+               radial-gradient(900px 600px at -10% 20%, #2a155a55, transparent),
+               var(--bg);
+    line-height:1.6;overflow-x:hidden;
+  }
+  a{color:inherit}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+  .glow{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(600px 600px at 50% 0%, #5bd47a18, transparent)}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:10;backdrop-filter:blur(12px);
+    background:linear-gradient(180deg,#0b1220cc,#0b122066);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:.3px}
+  .brand .leaf{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--grass),#2aa85a);
+    display:grid;place-items:center;font-size:15px}
+  .nav-links{display:flex;gap:22px;font-size:14px;color:var(--muted)}
+  .nav-links a:hover{color:#fff}
+  .cta{background:linear-gradient(135deg,var(--grass),#2aa85a);color:#06281a;font-weight:800;
+    padding:9px 16px;border-radius:10px;text-decoration:none;font-size:14px;box-shadow:0 8px 24px #2aa85a44}
+
+  /* hero */
+  header{position:relative;z-index:1;padding:90px 0 60px;text-align:center}
+  .pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);
+    padding:6px 14px;border-radius:999px;font-size:13px;color:var(--muted);margin-bottom:26px}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--grass);box-shadow:0 0 10px var(--grass)}
+  h1{font-size:clamp(38px,7vw,76px);line-height:1.04;letter-spacing:-1.5px;font-weight:850}
+  h1 .grad{background:linear-gradient(120deg,var(--grass),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{max-width:640px;margin:22px auto 0;color:var(--muted);font-size:clamp(16px,2.2vw,20px)}
+  .hero-cta{display:flex;gap:14px;justify-content:center;margin-top:34px;flex-wrap:wrap}
+  .btn{padding:14px 26px;border-radius:14px;font-weight:800;text-decoration:none;font-size:16px;border:1px solid var(--line)}
+  .btn.primary{background:linear-gradient(135deg,var(--grass),#2aa85a);color:#06281a;box-shadow:0 12px 40px #2aa85a33}
+  .btn.ghost{background:var(--card);color:#fff}
+  .btn.sol{background:linear-gradient(120deg,var(--sol1),var(--sol2),var(--sol3));color:#04121f}
+
+  .stats-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:48px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 26px;min-width:150px}
+  .stat b{display:block;font-size:28px;background:linear-gradient(120deg,#fff,var(--muted));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat span{color:var(--muted);font-size:13px}
+
+  section{position:relative;z-index:1;padding:64px 0}
+  .eyebrow{color:var(--grass);font-weight:800;letter-spacing:2px;font-size:13px;text-transform:uppercase}
+  h2{font-size:clamp(28px,4vw,42px);letter-spacing:-1px;margin:8px 0 10px;font-weight:820}
+  .lead{color:var(--muted);max-width:620px;margin-bottom:34px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+  .feat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;transition:.2s}
+  .feat:hover{transform:translateY(-4px);border-color:#ffffff30;background:rgba(255,255,255,0.07)}
+  .feat .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:22px;
+    background:linear-gradient(135deg,#ffffff14,#ffffff06);border:1px solid var(--line);margin-bottom:14px}
+  .feat h3{font-size:18px;margin-bottom:6px}
+  .feat p{color:var(--muted);font-size:14px}
+
+  .panel{background:linear-gradient(180deg,#ffffff08,#ffffff03);border:1px solid var(--line);border-radius:22px;padding:30px}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);font-size:15px}
+  th{color:var(--muted);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:1px}
+  kbd{background:#ffffff14;border:1px solid var(--line);border-radius:6px;padding:2px 9px;font-size:13px;font-weight:700}
+  .sol-chip{width:14px;height:14px;border-radius:4px;display:inline-block;vertical-align:-2px;margin-right:6px;
+    background:linear-gradient(120deg,var(--sol1),var(--sol2),var(--sol3))}
+
+  .rewards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
+  .rw{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+  .rw .rk{font-size:13px;color:var(--muted)}
+  .rw .amt{font-size:22px;font-weight:850;margin-top:4px}
+  .rw.gold{border-color:#ffce5a55;background:linear-gradient(180deg,#ffce5a18,transparent)}
+
+  footer{position:relative;z-index:1;border-top:1px solid var(--line);padding:40px 0;color:var(--muted);text-align:center;font-size:14px}
+  .soc{display:flex;gap:12px;justify-content:center;margin:18px 0}
+  .soc a{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;text-decoration:none;
+    background:var(--card);border:1px solid var(--line);font-size:18px;color:#fff}
+  .soc a:hover{background:#ffffff14}
+  .note{font-size:12px;opacity:.6;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+
+<nav><div class="wrap">
+  <div class="brand"><span class="leaf">🌿</span> Forageria</div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#controls">Controls</a>
+    <a href="#rewards">Rewards</a>
+    <a href="#wallet">Wallet</a>
+  </div>
+  <a class="cta" href="/">▶ Play now</a>
+</div></nav>
+
+<header><div class="wrap">
+  <div class="pill"><span class="dot"></span> Live · 3D open world · multiplayer</div>
+  <h1>Gather. Craft. <span class="grad">Conquer the island.</span></h1>
+  <p class="sub">A 3D open-world survival sandbox where you explore a living island, harvest resources,
+     craft your way up, and climb a Solana-rewarded leaderboard — together with other players, in real time.</p>
+  <div class="hero-cta">
+    <a class="btn primary" href="/">▶ Play in browser</a>
+    <a class="btn sol" href="#wallet">◎ Connect Solana wallet</a>
+    <a class="btn ghost" href="#features">Explore features</a>
+  </div>
+  <div class="stats-row">
+    <div class="stat"><b>140²</b><span>tiles of open world</span></div>
+    <div class="stat"><b>4</b><span>biomes to explore</span></div>
+    <div class="stat"><b>9</b><span>crafting recipes</span></div>
+    <div class="stat"><b>13&nbsp;◎</b><span>season SOL pool</span></div>
+  </div>
+</div></header>
+
+<section id="features"><div class="wrap">
+  <div class="eyebrow">What you get</div>
+  <h2>A whole island in your browser</h2>
+  <p class="lead">Real-time 3D rendered with Three.js, original AI-crafted art, and a full-stack backend with cloud saves.</p>
+  <div class="grid">
+    <div class="feat"><div class="ic">🧭</div><h3>Open 3D world</h3><p>A seeded island of water, sand, grass and forest biomes — baked from hand-styled textures with free-orbit camera.</p></div>
+    <div class="feat"><div class="ic">🪓</div><h3>Gather &amp; craft</h3><p>Chop trees, mine copper &amp; iron, smelt bars, and craft tools, a sword, bread and torches across 9 recipes.</p></div>
+    <div class="feat"><div class="ic">🧑‍🤝‍🧑</div><h3>Real-time multiplayer</h3><p>See other wanderers roam the same shared world, with floating name tags above every head.</p></div>
+    <div class="feat"><div class="ic">🌗</div><h3>Day &amp; night</h3><p>A living sky and sun. Slimes swarm after dark — light a torch and survive till dawn.</p></div>
+    <div class="feat"><div class="ic">◎</div><h3>Solana rewards</h3><p>Climb the global leaderboard. The top 10 ranks each season share a SOL prize pool.</p></div>
+    <div class="feat"><div class="ic">📱</div><h3>Plays anywhere</h3><p>Desktop &amp; mobile. Full touch controls — a virtual stick, action button, drag to look, pinch to zoom.</p></div>
+  </div>
+</div></section>
+
+<section id="controls"><div class="wrap">
+  <div class="eyebrow">How to play</div>
+  <h2>Controls</h2>
+  <div class="panel"><table>
+    <tr><th>Action</th><th>Desktop</th><th>Mobile</th></tr>
+    <tr><td>Move</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows</td><td>Left virtual stick</td></tr>
+    <tr><td>Gather / attack</td><td><kbd>Space</kbd> or left-click</td><td>⚒ action button</td></tr>
+    <tr><td>Rotate / free camera</td><td><kbd>Q</kbd><kbd>E</kbd> or right-drag</td><td>Drag · pinch to zoom</td></tr>
+    <tr><td>Inventory / Craft</td><td><kbd>I</kbd> / <kbd>C</kbd></td><td>HUD buttons</td></tr>
+    <tr><td>Eat bread</td><td><kbd>1</kbd></td><td>Hotbar tap</td></tr>
+  </table></div>
+</div></section>
+
+<section id="rewards"><div class="wrap">
+  <div class="eyebrow">Season prize pool</div>
+  <h2><span class="sol-chip"></span>Solana rewards for ranks 1–10</h2>
+  <p class="lead">Every season, the highest scores on the global leaderboard earn SOL. Connect your wallet to be eligible.</p>
+  <div class="rewards">
+    <div class="rw gold"><div class="rk">🥇 Rank 1</div><div class="amt">5 ◎</div></div>
+    <div class="rw gold"><div class="rk">🥈 Rank 2</div><div class="amt">3 ◎</div></div>
+    <div class="rw gold"><div class="rk">🥉 Rank 3</div><div class="amt">2 ◎</div></div>
+    <div class="rw"><div class="rk">Rank 4</div><div class="amt">1 ◎</div></div>
+    <div class="rw"><div class="rk">Rank 5</div><div class="amt">0.75 ◎</div></div>
+    <div class="rw"><div class="rk">Rank 6</div><div class="amt">0.5 ◎</div></div>
+    <div class="rw"><div class="rk">Rank 7</div><div class="amt">0.4 ◎</div></div>
+    <div class="rw"><div class="rk">Rank 8</div><div class="amt">0.3 ◎</div></div>
+    <div class="rw"><div class="rk">Rank 9</div><div class="amt">0.2 ◎</div></div>
+    <div class="rw"><div class="rk">Rank 10</div><div class="amt">0.1 ◎</div></div>
+  </div>
+</div></section>
+
+<section id="wallet"><div class="wrap">
+  <div class="eyebrow">Web3</div>
+  <h2>Connect your Solana wallet</h2>
+  <p class="lead">Forageria uses <b>Privy</b> with the Solana wallet adapter. Connect Phantom, Solflare or any
+     supported wallet straight from the in-game HUD — your wallet links to your account so rewards can reach you.</p>
+  <div class="panel" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+    <a class="btn sol" href="/">◎ Connect in-game</a>
+    <span style="color:var(--muted);font-size:14px">Tokens are verified server-side against Privy's JWKS. Non-custodial — we never hold your keys.</span>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="brand" style="justify-content:center">🌿 Forageria</div>
+  <div class="soc">
+    <a href="https://twitter.com/" target="_blank" rel="noopener" title="Twitter / X">𝕏</a>
+    <a href="https://dexscreener.com/" target="_blank" rel="noopener" title="DexScreener">📈</a>
+    <a href="/" title="Play">▶</a>
+  </div>
+  <div>Built with Three.js · Node · Privy · Higgsfield art</div>
+  <div class="note">An original game inspired by the open-world gather-craft genre. Not affiliated with any other title.</div>
+</div></footer>
+</body>
+</html>
