@@ -417,12 +417,19 @@ export class Game {
     }
   }
 
-  // Gentle floating bob on all nametags (sprites auto-face camera).
+  // Dynamic nametag float — reads actual head bone position each frame so it
+  // works regardless of whether the GLB scale normalisation succeeded.
   _billboardFaceY() {
-    const bob = Math.sin(performance.now() / 900) * 0.07;
-    if (this.nametag) this.nametag.position.y = (this.nametag.userData.baseY || 2.4) + bob;
+    const bob = Math.sin(performance.now() / 900) * 0.08;
+    if (this.nametag && this.actor) {
+      const hy = this.actor.getHeadY ? this.actor.getHeadY() : 2.2;
+      this.nametag.position.y = hy + 0.28 + bob;
+    }
     for (const o of this.others.values()) {
-      if (o.tag) o.tag.position.y = (o.tag.userData.baseY || 2.4) + bob;
+      if (o.tag && o.actor) {
+        const hy = o.actor.getHeadY ? o.actor.getHeadY() : 2.2;
+        o.tag.position.y = hy + 0.28 + bob;
+      }
     }
   }
 

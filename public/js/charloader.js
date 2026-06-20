@@ -64,7 +64,14 @@ function glbActor(gltf, { remote = false } = {}) {
 
   const handBone = model.getObjectByName('RightHand');
   const foreBone = model.getObjectByName('RightForeArm');
-  const armBone = model.getObjectByName('RightArm');
+  const armBone  = model.getObjectByName('RightArm');
+  // Try common head bone names (Mixamo, Blender, Meshy auto-rig, BVH)
+  const headBone = model.getObjectByName('Head')
+    || model.getObjectByName('head')
+    || model.getObjectByName('mixamorigHead')
+    || model.getObjectByName('Bip01_Head')
+    || model.getObjectByName('Neck');
+  const _hwp = new THREE.Vector3();
   const armRestX = armBone ? armBone.rotation.x : 0;   // bind-pose rotations (absolute base)
   const foreRestX = foreBone ? foreBone.rotation.x : 0;
   let chopActive = false;
@@ -92,6 +99,16 @@ function glbActor(gltf, { remote = false } = {}) {
   return {
     group: root,
     isGLB: true,
+    // Returns Y of head top in root's local space — works even if scale normalisation failed.
+    getHeadY() {
+      if (headBone) {
+        root.updateMatrixWorld(true);
+        headBone.getWorldPosition(_hwp);
+        root.worldToLocal(_hwp);
+        return _hwp.y + 0.18; // a bit above the head bone centre
+      }
+      return TARGET_HEIGHT + 0.3;
+    },
     setTool(kind) {
       while (toolHolder.children.length) toolHolder.remove(toolHolder.children[0]);
       const m = kind ? buildToolMesh(kind) : null;
@@ -130,6 +147,8 @@ function proceduralActor(palette) {
     group: av.group,
     parts: av.parts,
     isGLB: false,
+    // Hair top ≈ (1.78 + 0.33) * 1.05 ≈ 2.22
+    getHeadY() { return 2.22; },
     update(dt, moving, swing) {
       walkT += dt * (moving ? 9 : 0);
       animateAvatar(av.parts, walkT, moving, swing);
