@@ -102,6 +102,7 @@ export function makeNameTag(name) {
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
   sp.scale.set(cv.width / cv.height * 0.6, 0.6, 1);
   sp.position.y = 2.4;
+  sp.userData.baseY = 2.4;
   sp.renderOrder = 999;
   sp.userData.aspect = cv.width / cv.height;
   return sp;

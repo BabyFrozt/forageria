@@ -110,10 +110,12 @@ export class Game {
     this.charGltf = gltf;
     if (this.playerModel) this.scene.remove(this.playerModel);
     this.actor = makeActor(gltf, PALETTES.hero);
-    this.parts = this.actor.parts; // undefined for GLB
+    this.parts = this.actor.parts;
     this.playerModel = this.actor.group;
     this.nametag = makeNameTag(this.playerName);
-    if (this.actor.isGLB) this.nametag.position.y = TARGET_HEIGHT + 0.62;
+    const baseY = this.actor.isGLB ? TARGET_HEIGHT + 0.62 : 2.4;
+    this.nametag.position.y = baseY;
+    this.nametag.userData.baseY = baseY;
     this.playerModel.add(this.nametag);
     this.scene.add(this.playerModel);
     this._equipShown = '__none__';
@@ -235,7 +237,9 @@ export class Game {
     this.parts = this.actor.parts;     // present only for the procedural fallback
     this.playerModel = this.actor.group;
     this.nametag = makeNameTag(this.playerName);
-    if (this.actor.isGLB) this.nametag.position.y = TARGET_HEIGHT + 0.62;
+    const tagBaseY = this.actor.isGLB ? TARGET_HEIGHT + 0.62 : 2.4;
+    this.nametag.position.y = tagBaseY;
+    this.nametag.userData.baseY = tagBaseY;
     this.playerModel.add(this.nametag);
     this.scene.add(this.playerModel);
     this._equipShown = '__none__';
@@ -290,7 +294,9 @@ export class Game {
     if (this.others.has(id)) return;
     const actor = makeActor(this.charGltf, PALETTES.remote, { remote: true });
     const tag = makeNameTag(name || 'Wanderer');
-    if (actor.isGLB) tag.position.y = TARGET_HEIGHT + 0.62;
+    const remBaseY = actor.isGLB ? TARGET_HEIGHT + 0.62 : 2.4;
+    tag.position.y = remBaseY;
+    tag.userData.baseY = remBaseY;
     actor.group.add(tag);
     const cx = (W / 2) * TILE, cy = (H / 2) * TILE;
     actor.group.position.set((x || cx) * S, 0, (y || cy) * S);
@@ -411,8 +417,14 @@ export class Game {
     }
   }
 
-  // keep nametags upright & facing the camera (sprites already face camera)
-  _billboardFaceY() { /* SpriteMaterials face the camera automatically */ }
+  // Gentle floating bob on all nametags (sprites auto-face camera).
+  _billboardFaceY() {
+    const bob = Math.sin(performance.now() / 900) * 0.07;
+    if (this.nametag) this.nametag.position.y = (this.nametag.userData.baseY || 2.4) + bob;
+    for (const o of this.others.values()) {
+      if (o.tag) o.tag.position.y = (o.tag.userData.baseY || 2.4) + bob;
+    }
+  }
 
   _updateCamera(dt) {
     const px = this.player.x * S, pz = this.player.y * S;
