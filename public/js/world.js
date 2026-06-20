@@ -22,6 +22,7 @@ export class World {
     this.moist = new ValueNoise(this.seed ^ 0x9e3779b9);
     this.tiles = new Int8Array(W * H);
     this.resources = new Map(); // id -> resource entity
+    this.farms = new Map();    // key -> { tx, ty, plantedAt }
     this._generate();
   }
 
@@ -84,6 +85,24 @@ export class World {
       tool: t.tool, solid: t.solid,
       depleted: false, respawnAt: 0, shake: 0,
     });
+  }
+
+  plantFarm(tx, ty) {
+    const key = `f_${tx}_${ty}`;
+    this.farms.set(key, { tx, ty, plantedAt: Date.now() });
+    return key;
+  }
+  isFarmGrown(key, now) {
+    const f = this.farms.get(key);
+    return f && (now - f.plantedAt) >= 45000;
+  }
+  harvestFarm(key) { this.farms.delete(key); }
+  nearWater(px, py) {
+    const cx = Math.floor(px / TILE), cy = Math.floor(py / TILE);
+    for (let dx = -1; dx <= 1; dx++)
+      for (let dy = -1; dy <= 1; dy++)
+        if (this.biomeAtPx((cx + dx) * TILE + TILE / 2, (cy + dy) * TILE + TILE / 2) === BIOME.WATER) return true;
+    return false;
   }
 
   biomeAtPx(px, py) {

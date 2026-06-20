@@ -32,6 +32,8 @@ kbd {
 }
 .bar .fill { height: 100%; transition: width .2s; }
 .bar.hp .fill { background: linear-gradient(90deg, #ff7a6b, #e0556b); }
+.bar.hunger .fill { background: linear-gradient(90deg, #f5a623, #e07a30); }
+.bar.hunger.low .fill { background: linear-gradient(90deg, #e0556b, #c02040); }
 .bar.xp { height: 12px; }
 .bar.xp .fill { background: linear-gradient(90deg, #ffe07a, var(--gold)); }
 .bar span { position: absolute; inset: 0; text-align: center; color: #fff; font-size: 12px; font-weight: 700; line-height: 22px; text-shadow: 0 1px 2px #000; }
@@ -41,6 +43,7 @@ kbd {
   background: var(--panel); color: var(--ink); font-weight: 700; font-size: 13px;
   padding: 4px 10px; border-radius: 10px; border: 2px solid var(--ink); box-shadow: var(--shadow);
 }
+.chip-sp { background: linear-gradient(180deg, #fff6df, #ffe9b8); border-color: var(--accent); color: #8a5a10; }
 
 .top-right { position: absolute; top: 14px; right: 14px; display: flex; align-items: center; gap: 8px; }
 .who { background: var(--panel); color: var(--ink); font-weight: 700; padding: 4px 10px; border-radius: 10px; border: 2px solid var(--ink); }
@@ -167,6 +170,50 @@ kbd {
 .doc-soc { display: flex; gap: 10px; margin-top: 4px; }
 .doc-soc a { flex: 1; text-align: center; text-decoration: none; font-weight: 800; font-size: 13px; padding: 9px; border-radius: 10px; border: 2px solid var(--ink); color: #fff; background: var(--grass); }
 
+/* ---------- boss alert ---------- */
+.boss-alert {
+  position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+  background: linear-gradient(180deg, #8a0000, #cc2222); color: #fff;
+  font-weight: 800; font-size: 16px; padding: 10px 26px; border-radius: 14px;
+  border: 3px solid #ff6666; box-shadow: var(--shadow); display: none; z-index: 60;
+  text-align: center; white-space: nowrap;
+}
+.boss-alert.show { display: block; }
+
+/* ---------- fishing bar ---------- */
+.fishing-bar {
+  position: fixed; bottom: 170px; left: 50%; transform: translateX(-50%);
+  background: rgba(10,30,80,0.88); color: #adf; border-radius: 14px;
+  border: 2px solid rgba(100,180,255,0.4); padding: 10px 18px; z-index: 50;
+  min-width: 190px; display: none; flex-direction: column; gap: 6px;
+  text-align: center; font-weight: 700; font-size: 14px; pointer-events: none;
+}
+.fishing-bar.show { display: flex; }
+.fishing-fill-bg { height: 7px; background: rgba(255,255,255,0.15); border-radius: 4px; overflow: hidden; }
+.fishing-fill { height: 100%; background: linear-gradient(90deg, #4af, #0cf); width: 0%; transition: width 0.08s linear; }
+
+/* ---------- skill panel ---------- */
+.skills-list { display: flex; flex-direction: column; gap: 8px; }
+.skill-pts {
+  background: linear-gradient(180deg, #fff6df, #ffe9b8); border: 2px solid var(--accent);
+  border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 14px;
+  text-align: center; color: #7a5010;
+}
+.skill-row {
+  display: flex; align-items: center; gap: 10px; background: #fff;
+  border: 2px solid var(--panel-edge); border-radius: 12px; padding: 10px 12px;
+}
+.sk-icon { font-size: 22px; width: 30px; text-align: center; flex-shrink: 0; }
+.sk-info { flex: 1; }
+.sk-info b { font-size: 14px; display: block; }
+.sk-info small { font-size: 12px; opacity: .7; }
+.sk-stars { font-size: 15px; letter-spacing: 2px; color: var(--accent); flex-shrink: 0; }
+.sk-btn {
+  background: var(--grass); color: #fff; border: 2px solid var(--ink);
+  border-radius: 8px; padding: 6px 13px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+}
+.sk-btn:disabled { background: #bbb; cursor: not-allowed; }
+
 /* ---------- toast ---------- */
 .toast {
   position: fixed; bottom: 130px; left: 50%; transform: translateX(-50%) translateY(20px);
@@ -258,6 +305,8 @@ body.is-touch .touch-layer { display: block; }
   /* menu buttons: tidy icon row at top-left, under the bars/stats */
   .action-bar { top: 92px; left: 10px; bottom: auto; transform: none; gap: 8px; }
   .action-bar .abtn { font-size: 0; padding: 10px; border-radius: 12px; }
+  .action-bar .abtn .abtn-icon { font-size: 22px; line-height: 1; display: inline-block; }
+  .action-bar .abtn .abtn-label { display: none; }
   .action-bar .abtn kbd { display: none; }
 
   /* bottom zone reserved for controls: stick (left) · hotbar (low centre) · action (right) */
@@ -273,7 +322,9 @@ body.is-touch .touch-layer { display: block; }
   .bar-wrap { width: 118px; }
   .stats .chip:nth-child(n+4) { display: none; }   /* keep Lv · score · clock */
   .action-bar .abtn { padding: 9px; }
+  .action-bar .abtn .abtn-icon { font-size: 19px; }
   .joystick { width: 104px; height: 104px; bottom: 80px; }
   .touch-action { width: 76px; height: 76px; bottom: 84px; }
   .hotbar { bottom: 14px; }
+  #hunger-bar span { display: none; }
 }

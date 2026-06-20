@@ -14,13 +14,16 @@
     <div class="top-left">
       <div class="bar-wrap">
         <div class="bar hp"><div id="hp-fill" class="fill"></div><span id="hp-text">100/100</span></div>
+        <div id="hunger-bar" class="bar hunger"><div id="hunger-fill" class="fill"></div><span id="hunger-text">100/100</span></div>
         <div class="bar xp"><div id="xp-fill" class="fill"></div></div>
       </div>
       <div class="stats">
         <span id="lvl" class="chip">Lv 1</span>
         <span id="score" class="chip">⭐ 0</span>
         <span id="clock" class="chip">☀ Day</span>
+        <span id="weather-chip" class="chip">☀ Clear</span>
         <span id="equip" class="chip">🛠 Bare hands</span>
+        <span id="skill-pts-chip" class="chip chip-sp" style="display:none">⚡ 0</span>
       </div>
     </div>
 
@@ -34,10 +37,11 @@
     <div id="hotbar" class="hotbar"></div>
 
     <div class="action-bar">
-      <button id="btn-inv" class="abtn">🎒 Inventory <kbd>I</kbd></button>
-      <button id="btn-craft" class="abtn">⚒ Craft <kbd>C</kbd></button>
-      <button id="btn-board" class="abtn">🏆 Ranks</button>
-      <button id="btn-chat" class="abtn">💬 Chat</button>
+      <button id="btn-inv"    class="abtn"><span class="abtn-icon">🎒</span><span class="abtn-label"> Inventory</span> <kbd>I</kbd></button>
+      <button id="btn-craft"  class="abtn"><span class="abtn-icon">⚒</span><span class="abtn-label"> Craft</span> <kbd>C</kbd></button>
+      <button id="btn-skills" class="abtn"><span class="abtn-icon">⚡</span><span class="abtn-label"> Skills</span></button>
+      <button id="btn-board"  class="abtn"><span class="abtn-icon">🏆</span><span class="abtn-label"> Ranks</span></button>
+      <button id="btn-chat"   class="abtn"><span class="abtn-icon">💬</span><span class="abtn-label"> Chat</span></button>
     </div>
 
     <div id="chatbox" class="chatbox">
@@ -55,7 +59,16 @@
       <button id="lnk-docs" class="sbtn dc" title="Docs" aria-label="Docs">📖</button>
     </div>
 
-    <div class="hint">WASD / Arrows move · <b>Space</b>/<b>Click</b> gather &amp; fight · <b>Q</b>/<b>E</b> rotate camera · <b>1</b> eat bread</div>
+    <div class="hint">WASD move · <b>Space</b> gather/fight · <b>Q/E</b> rotate camera · <b>1</b> eat food</div>
+  </div>
+
+  <!-- Boss alert banner -->
+  <div id="boss-alert" class="boss-alert"></div>
+
+  <!-- Fishing progress bar -->
+  <div id="fishing-bar" class="fishing-bar">
+    <span>🎣 Fishing...</span>
+    <div class="fishing-fill-bg"><div id="fishing-fill" class="fishing-fill"></div></div>
   </div>
 
   <!-- Panels -->
@@ -67,6 +80,11 @@
   <div id="panel-craft" class="panel">
     <div class="panel-head"><h2>⚒ Crafting</h2><button class="close">✕</button></div>
     <div id="craft-list" class="craft-list"></div>
+  </div>
+
+  <div id="panel-skills" class="panel">
+    <div class="panel-head"><h2>⚡ Skill Tree</h2><button class="close">✕</button></div>
+    <div id="skills-list" class="skills-list"></div>
   </div>
 
   <div id="panel-board" class="panel">
@@ -91,15 +109,19 @@
         <tr><td>Gather / attack</td><td><kbd>Space</kbd> / click · ⚒ button</td></tr>
         <tr><td>Free camera</td><td>right-drag · <kbd>Q</kbd><kbd>E</kbd> · pinch</td></tr>
         <tr><td>Inventory / Craft</td><td><kbd>I</kbd> / <kbd>C</kbd></td></tr>
-        <tr><td>Eat bread</td><td><kbd>1</kbd></td></tr>
+        <tr><td>Eat food</td><td><kbd>1</kbd> (bread) · tap food in hotbar</td></tr>
+        <tr><td>Fishing</td><td>Stand near water → <kbd>Space</kbd></td></tr>
+        <tr><td>Farming</td><td>Equip seeds → <kbd>Space</kbd> on grass</td></tr>
       </table>
 
-      <h3>🧭 How to play</h3>
+      <h3>🧭 Long-term Goals</h3>
       <ul class="doc-list">
-        <li>Chop trees, mine rock, copper &amp; iron, pick berries.</li>
-        <li>Open <b>Craft</b> to build planks, bars, tools, a sword, bread &amp; torches.</li>
-        <li>Survive the night — slimes swarm after dark. Keep a torch &amp; sword ready.</li>
-        <li>Other players roam the same world in real time — say hi! 👋</li>
+        <li>🍖 <b>Hunger</b> — eat bread, fish, or berries to stay fast and healthy.</li>
+        <li>🎣 <b>Fishing</b> — stand near water and press Space to fish (3 sec).</li>
+        <li>🌱 <b>Farming</b> — collect seeds from bushes, plant on grass, harvest in 45 s.</li>
+        <li>🌦 <b>Weather</b> — rain speeds crop growth; storms boost slime spawns.</li>
+        <li>⚡ <b>Skill Tree</b> — level up to earn points; upgrade Mining, Combat, Speed &amp; more.</li>
+        <li>👑 <b>King Slime</b> — appears every 5 min or at Lv 5. Drops a golden crown!</li>
       </ul>
 
       <h3>◎ Solana rewards</h3>
@@ -152,7 +174,6 @@
     </div>
   </div>
 
-  <!-- Privy + Solana wallet island (bundled React). App id is public/safe in client. -->
   <script>window.__PRIVY_APP_ID__ = 'cmqfime4701j20cjjnpulsfre';</script>
   <script src="/js/wallet.bundle.js"></script>
   <script>

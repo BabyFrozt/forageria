@@ -274,6 +274,7 @@ const ITEM_ICONS = {
   fiber: ['#7fb84f'], berry: ['#e0556b'], jelly: ['#67d089'], coin: ['#f5c542'],
   plank: ['#c79a6b'], brick: ['#c2c9d1'], copper_bar: ['#e09a5f'], iron_bar: ['#cdd6df'],
   pickaxe: ['#c9a36b'], axe: ['#c9a36b'], sword: ['#dfe6ee'], bread: ['#e0b25f'], torch: ['#f7b14a'],
+  fish: ['#5ba8d0'],
 };
 
 export const Assets = {

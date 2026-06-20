@@ -8,7 +8,7 @@ import { World, TILE, W, H, BIOME } from './world.js';
 import { Player } from './player.js';
 import { Inventory } from './inventory.js';
 import { Input } from './input.js';
-import { Slime, rollDrops } from './entities.js';
+import { Slime, KingSlime, rollDrops } from './entities.js';
 import { ITEMS } from './items.js';
 import { makeNameTag, PALETTES } from './avatar.js';
 import { makeActor, loadCharacter, TARGET_HEIGHT } from './charloader.js';
@@ -40,8 +40,15 @@ export class Game {
     this.running = false;
     this._texCache = new Map();
     this.camAngle = 0;
-    this.camPitch = 0.72;         // radians above horizon
+    this.camPitch = 0.72;
     this.camDist = 17;
+    this.fishing = null;
+    this.weather = 'clear';
+    this.weatherT = 0;
+    this.rainPoints = null;
+    this.kingSlime = null;
+    this.kingTimer = 300;
+    this.farmMeshes = new Map();
   }
 
   _tex(img, { sprite = false } = {}) {
@@ -93,6 +100,7 @@ export class Game {
     this.charGltf = null;
     this._buildPlayer();            // procedural avatar shows instantly (no wait for the GLB)
     this._initMultiplayer();
+    this._initRain();
     this.ui.refresh(this);
     // stream the realistic 8.6MB character in the background, then swap it in
     loadCharacter('/assets/models/character.glb').then((g) => { if (g) this._swapHeroToGLB(g); }).catch(() => {});
@@ -335,7 +343,7 @@ export class Game {
     move.set(0, 0, 0).addScaledVector(fwd, -ax.y).addScaledVector(right, ax.x);
     if (move.lengthSq() > 0) move.normalize();
     if (p.moving) {
-      const sp = p.speed * (ax.len) * dt;
+      const sp = p.effectiveSpeed() * ax.len * dt;
       const nx = p.x + move.x * sp, ny = p.y + move.z * sp;
       if (!this._blocked(nx, p.y)) p.x = nx;
       if (!this._blocked(p.x, ny)) p.y = ny;
@@ -354,6 +362,8 @@ export class Game {
     p.swing = Math.max(0, p.swing - dt * 5);
     p.hurt = Math.max(0, p.hurt - dt);
     p.energy = Math.min(p.maxEnergy, p.energy + dt * 4);
+    p.hunger = Math.max(0, p.hunger - dt * 1.2);
+    if (p.hunger <= 0) p.damage(dt);
 
     if (this.input.justPressed('Space') || this.input.mouse.clicked || this.input.consumeTouchAction()) this._action();
     if (this.input.justPressed('KeyC')) this.ui.toggle('craft', this);
@@ -361,6 +371,10 @@ export class Game {
     if (this.input.justPressed('Digit1')) this.ui.eatBread(this);
 
     this.world.update(dt, Date.now());
+    this._updateWeather(dt);
+    this._updateKingSlimeTimer(dt);
+    this._updateFarms(dt);
+    if (this.fishing) this._updateFishing(dt);
     for (const [id, sp] of this.resMeshes) {
       const r = this.world.resources.get(id);
       if (!r.depleted && !sp.visible) { sp.visible = true; sp.material.rotation = 0; sp.scale.set(...sp.userData.baseScale); }
@@ -454,14 +468,44 @@ export class Game {
 
   _action() {
     const p = this.player; p.swing = 1;
+
+    // cancel in-progress fishing
+    if (this.fishing) { this._cancelFishing(); return; }
+
+    // attack slimes (king slime has isKing=true)
     const s = this._nearestSlime(95);
-    if (s) { s.damage(this.inv.weaponPower() + 1); this._chips(s.x, s.y, 1.2, 0x9be36a, 6); if (s.dead) this._onSlimeDeath(s); return; }
+    if (s) {
+      const dmg = this.inv.weaponPower() + 1 + (p.skills?.warrior || 0);
+      s.damage(dmg);
+      this._chips(s.x, s.y, 1.2, s.isKing ? 0xffd700 : 0x9be36a, 6);
+      if (s.dead) { s.isKing ? this._onKingSlimeDeath(s) : this._onSlimeDeath(s); }
+      return;
+    }
+
+    // harvest grown farm
+    const farmKey = this._nearGrownFarm(80);
+    if (farmKey) { this._harvestFarm(farmKey); return; }
+
+    // plant farm if seeds equipped
+    if (this.inv.equipped === 'seeds' && this.inv.count('seeds') > 0) {
+      const tx = Math.floor(p.x / TILE), ty = Math.floor(p.y / TILE);
+      const key = `f_${tx}_${ty}`;
+      if (!this.world.farms.has(key) && !this.world.resources.has(`${tx}_${ty}`)) {
+        this._plantFarm(tx, ty); return;
+      }
+    }
+
+    // fish if near water (and not planting)
+    if (this.world.nearWater(p.x, p.y) && this.inv.equipped !== 'seeds') {
+      this._startFishing(); return;
+    }
+
+    // gather / mine resource
     const r = this._nearestResource(105);
     if (r) {
       const power = r.tool ? this.inv.toolPower(r.tool) : 1;
       r.hp -= power; r.shake = 1;
       const sp = this.resMeshes.get(r.id);
-      const ix = r.x * S, iz = r.y * S;
       if (r.type === 'tree') { if (sp) sp.material.rotation = (Math.random() - 0.5) * 0.12; this._chips(r.x, r.y, 2.6, 0x3f9d52, 4); this._chips(r.x, r.y, 1.4, 0x9a6a44, 3); }
       else { this._chips(r.x, r.y, 1.4, 0xb0b8c0, 6); }
       if (r.hp <= 0) this._harvest(r);
@@ -473,7 +517,10 @@ export class Game {
     const sp = this.resMeshes.get(r.id);
     if (r.type === 'tree' && sp) { sp.userData.falling = true; this.falling.push({ sp, t: 0, dir: Math.random() < 0.5 ? 1 : -1 }); }
     else if (sp) { sp.visible = false; this._chips(r.x, r.y, 2.2, 0xb0b8c0, 12); }
-    for (const item of rollDrops(r.type)) this._spawnDrop(r.x, r.y, item);
+    const drops = rollDrops(r.type);
+    const bonus = this.player.skills?.forager || 0;
+    for (let i = 0; i < bonus && drops.length; i++) drops.push(drops[Math.floor(Math.random() * drops.length)]);
+    for (const item of drops) this._spawnDrop(r.x, r.y, item);
     this.player.xpFor(r.maxHp);
     this.ui.refresh(this);
   }
@@ -545,13 +592,15 @@ export class Game {
       if (dmg > 0) this.player.damage(dmg);
       if (this.world.isWater(s.x, s.y)) { s.x -= s.vx * dt * 2; s.y -= s.vy * dt * 2; }
       const hop = Math.abs(Math.sin(performance.now() / 160 + s.id)) * 0.5;
-      s.mesh.position.set(s.x * S, 0.4 + hop, s.y * S);
+      const yBase = s.isKing ? 2.1 : 0.4;
+      s.mesh.position.set(s.x * S, yBase + hop, s.y * S);
       s.mesh.scale.y = 0.8 + (1 - hop) * 0.2;
       s.mesh.material.emissive.setHex(s.hurt > 0 ? 0x661111 : 0x000000);
     }
   }
   _spawnSlimes() {
-    const cap = this.isNight() ? 14 : 6;
+    const stormy = this.weather === 'storm';
+    const cap = this.isNight() ? (stormy ? 20 : 14) : (stormy ? 12 : 6);
     if (this.slimes.length >= cap || this.time - this.lastSpawn < (this.isNight() ? 1.5 : 4)) return;
     this.lastSpawn = this.time;
     const p = this.player, a = Math.random() * 7, d = 420 + Math.random() * 160;
@@ -566,6 +615,159 @@ export class Game {
   }
 
   _die() { this.running = false; this.ui.gameOver(this); }
+
+  // ---- Rain system ----
+  _initRain() {
+    const N = 800;
+    const pos = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) {
+      pos[i * 3]     = (Math.random() - 0.5) * 40;
+      pos[i * 3 + 1] = Math.random() * 22;
+      pos[i * 3 + 2] = (Math.random() - 0.5) * 40;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    this.rainPoints = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xaaaacc, size: 0.07, transparent: true, opacity: 0.55 }));
+    this.rainPoints.visible = false;
+    this.scene.add(this.rainPoints);
+  }
+
+  _updateWeather(dt) {
+    this.weatherT += dt;
+    const phase = this.weatherT % 300; // 5-min cycle
+    const prev = this.weather;
+    if (phase < 120) this.weather = 'clear';
+    else if (phase < 240) this.weather = 'rain';
+    else this.weather = 'storm';
+    const raining = this.weather !== 'clear';
+    if (this.rainPoints) this.rainPoints.visible = raining;
+    if (raining && this.rainPoints) {
+      const px = this.player.x * S, pz = this.player.y * S;
+      const attr = this.rainPoints.geometry.attributes.position;
+      for (let i = 0; i < attr.count; i++) {
+        attr.setY(i, attr.getY(i) - dt * 18);
+        if (attr.getY(i) < 0) {
+          attr.setX(i, px + (Math.random() - 0.5) * 40);
+          attr.setY(i, 18 + Math.random() * 5);
+          attr.setZ(i, pz + (Math.random() - 0.5) * 40);
+        }
+      }
+      attr.needsUpdate = true;
+    }
+    if (prev !== this.weather) this.ui.updateWeather(this.weather);
+  }
+
+  // ---- King Slime Boss ----
+  _updateKingSlimeTimer(dt) {
+    if (this.kingSlime && !this.kingSlime.dead) return;
+    this.kingTimer -= dt;
+    const firstTrigger = this.player.level >= 5 && !this.kingSlime;
+    if (this.kingTimer <= 0 || firstTrigger) { this._spawnKingSlime(); this.kingTimer = 300; }
+  }
+
+  _spawnKingSlime() {
+    if (this.kingSlime && !this.kingSlime.dead) return;
+    const p = this.player;
+    const a = Math.random() * Math.PI * 2;
+    const x = p.x + Math.cos(a) * 600, y = p.y + Math.sin(a) * 600;
+    if (x < TILE || y < TILE || x > W * TILE || y > H * TILE || this.world.isWater(x, y)) return;
+    const ks = new KingSlime(x, y);
+    ks.mesh = new THREE.Mesh(
+      new THREE.SphereGeometry(2.1, 20, 16),
+      new THREE.MeshLambertMaterial({ color: 0xffd700, emissive: new THREE.Color(0x221100) })
+    );
+    ks.mesh.castShadow = true; ks.mesh.scale.y = 0.85;
+    this.scene.add(ks.mesh);
+    this.slimes.push(ks);
+    this.kingSlime = ks;
+    this.ui.bossAlert('⚠️ King Slime appeared!');
+  }
+
+  _onKingSlimeDeath(s) {
+    this.slimes = this.slimes.filter((x) => x !== s);
+    if (s.mesh) this.scene.remove(s.mesh);
+    this._chips(s.x, s.y, 2.6, 0xffd700, 20);
+    for (const item of rollDrops('king_slime')) this._spawnDrop(s.x, s.y, item);
+    this.player.xpFor(80);
+    this.kingSlime = null;
+    this.kingTimer = 300;
+    this.ui.bossAlert('👑 King Slime defeated!');
+    this.ui.toast('King Slime defeated! +80 XP 👑');
+    this.ui.refresh(this);
+  }
+
+  // ---- Fishing ----
+  _startFishing() {
+    this.fishing = { t: 0, duration: 3 };
+    this.ui.showFishing();
+  }
+  _updateFishing(dt) {
+    this.fishing.t += dt;
+    this.ui.updateFishing(this.fishing.t / this.fishing.duration);
+    if (this.fishing.t >= this.fishing.duration) this._catchFish();
+  }
+  _cancelFishing() { this.fishing = null; this.ui.hideFishing(); }
+  _catchFish() {
+    const n = 1 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) this._spawnDrop(this.player.x, this.player.y, 'fish');
+    this.fishing = null;
+    this.ui.hideFishing();
+    this.player.xpFor(12);
+    this.ui.toast(`Caught ${n} fish! 🎣`);
+    this.ui.refresh(this);
+  }
+
+  // ---- Farming ----
+  _nearGrownFarm(range) {
+    const p = this.player; const now = Date.now();
+    for (const [key, farm] of this.world.farms) {
+      const fx = (farm.tx + 0.5) * TILE, fy = (farm.ty + 0.5) * TILE;
+      if (Math.hypot(fx - p.x, fy - p.y) < range && this.world.isFarmGrown(key, now)) return key;
+    }
+    return null;
+  }
+
+  _plantFarm(tx, ty) {
+    const key = this.world.plantFarm(tx, ty);
+    const sp = this._billboard(Assets.sprite('bush'), 0.9, 0.7);
+    sp.position.set((tx + 0.5) * TILE * S, 0, (ty + 0.5) * TILE * S);
+    sp.material.transparent = true; sp.material.opacity = 0.5;
+    this.scene.add(sp);
+    this.farmMeshes.set(key, sp);
+    this.inv.remove('seeds', 1);
+    this.ui.toast('Seeds planted! 🌱 Ready in 45s');
+    this.ui.refresh(this);
+  }
+
+  _updateFarms(dt) {
+    const now = Date.now();
+    for (const [key, farm] of this.world.farms) {
+      const sp = this.farmMeshes.get(key);
+      if (!sp) continue;
+      if (this.world.isFarmGrown(key, now)) {
+        sp.material.opacity = 1;
+        sp.scale.set(1.5, 1.5, 1.5);
+      } else {
+        const prog = Math.min(1, (now - farm.plantedAt) / 45000);
+        sp.material.opacity = 0.45 + prog * 0.55;
+      }
+    }
+  }
+
+  _harvestFarm(key) {
+    const farm = this.world.farms.get(key);
+    if (!farm) return;
+    const drops = rollDrops('farm');
+    const bonus = this.player.skills?.forager || 0;
+    for (let i = 0; i < bonus; i++) drops.push('berry');
+    for (const item of drops) this._spawnDrop((farm.tx + 0.5) * TILE, (farm.ty + 0.5) * TILE, item);
+    this.world.harvestFarm(key);
+    const sp = this.farmMeshes.get(key);
+    if (sp) { this.scene.remove(sp); this.farmMeshes.delete(key); }
+    this.player.xpFor(15);
+    this.ui.toast('Harvested! 🫐 +XP');
+    this.ui.refresh(this);
+  }
 
   serialize() {
     return {
